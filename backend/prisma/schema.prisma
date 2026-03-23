@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model lead {
+  id           String   @id
+  userId       String?
+  email        String
+  name         String
+  organization String
+  createdAt    DateTime @default(now())
+  user         user?    @relation(fields: [userId], references: [id], map: "Lead_userId_fkey")
+
+  @@index([userId], map: "Lead_userId_fkey")
+}
+
+model plan {
+  id             String   @id
+  userId         String
+  fileName       String
+  fileUrl        String
+  status         String   @default("processing")
+  analysisResult Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime
+  user           user     @relation(fields: [userId], references: [id], map: "Plan_userId_fkey")
+
+  @@index([userId], map: "Plan_userId_fkey")
+}
+
+model user {
+  id        String   @id
+  email     String   @unique(map: "User_email_key")
+  password  String
+  name      String
+  role      String   @default("architect")
+  subStatus String   @default("free")
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+  lead      lead[]
+  plan      plan[]
+}
